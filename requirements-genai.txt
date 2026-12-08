@@ -1,0 +1,8 @@
+torch>=2.5,<3
+transformers>=4.48,<5
+peft>=0.14,<0.19
+sentencepiece>=0.2,<1
+sentence-transformers>=3.4,<6
+langchain-core>=1,<2
+langchain-huggingface>=1,<2
+langgraph>=1,<2

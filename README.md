@@ -2,6 +2,10 @@
 
 A Python portfolio project for accounts payable teams. It compares an invoice, purchase order, and delivery receipt to flag issues before a human reviews the invoice. The included example is synthetic.
 
+## Advanced GenAI workflow
+
+See [the GenAI setup guide](GENAI_SETUP.md) for LangChain vector retrieval, LangGraph routing, FLAN-T5 generation, and supervised LoRA fine-tuning.
+
 ## Run it
 
 Requires Python 3.10 or newer. No Python packages are needed.

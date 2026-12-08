@@ -1,0 +1,27 @@
+{
+  "invoice": {
+    "number": "INV-1042",
+    "vendor": "Northline Supplies",
+    "currency": "INR",
+    "items": {
+      "PAPER": {
+        "quantity": 12,
+        "price": "270.00"
+      }
+    }
+  },
+  "order": {
+    "vendor": "Northline Supplies",
+    "currency": "INR",
+    "items": {
+      "PAPER": {
+        "quantity": 12,
+        "price": "250.00"
+      }
+    }
+  },
+  "receipt": {
+    "PAPER": 10
+  },
+  "seen": []
+}

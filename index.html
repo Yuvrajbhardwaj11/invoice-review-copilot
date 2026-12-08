@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Invoice Review Copilot</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#172939;font:16px/1.55 system-ui}header{background:#102a3b;color:white;padding:44px max(6vw,24px)}h1{margin:0;font-size:clamp(2rem,5vw,3.5rem);line-height:1.1}main{max-width:1050px;margin:auto;padding:28px 20px}section{background:white;border:1px solid #d5e1e8;border-radius:12px;padding:24px;margin-bottom:20px}h2{margin-top:0}label{display:block;font-weight:650}select,button{font:inherit;padding:9px 12px;border:1px solid #517289;border-radius:6px;margin:8px 12px 8px 0}button{background:#075b53;color:white;cursor:pointer}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{text-align:left;padding:8px;border-bottom:1px solid #d5e1e8}pre{white-space:pre-wrap;background:#eaf1f6;padding:12px;border-radius:6px}summary{cursor:pointer;font-weight:650}a{color:#075b53}
+</style><header><h1>Invoice Review Copilot</h1><p>Compare an invoice, purchase order and delivery receipt before approving a payment.</p></header><main>
+<section><h2>Review a sample invoice</h2><label for="scenario">Sample scenario</label><select id="scenario"><option value="variance">Short delivery and price variance</option><option value="match">Matching records</option><option value="duplicate">Duplicate invoice</option></select><button id="run">Run review</button>
+<table><thead><tr><th>Record</th><th>Quantity</th><th>Unit price</th></tr></thead><tbody id="records"></tbody></table></section>
+<section aria-live="polite"><h2 id="status">Review results</h2><ul id="findings"></ul><p id="note"></p></section>
+<section><h2>Run the full project locally</h2><p>This browser demo runs deterministic checks on synthetic records. The local Python app adds live LLM tool calling and cited draft generation through Ollama.</p><ol><li>Extract the project ZIP and open its folder in a terminal.</li><li>Run the sample and test suite with Python 3.10 or newer.</li><li>For live generation, start Ollama and run the model command.</li></ol><pre>python copilot.py
+python -m unittest -v
+ollama pull qwen3
+python copilot.py examples/variance.json --model qwen3</pre></section></main>
+<script>
+const scenarios = {
+ variance:{billed:12,received:10,price:270,duplicate:false},
+ match:{billed:12,received:12,price:250,duplicate:false},
+ duplicate:{billed:12,received:12,price:250,duplicate:true}
+};
+function showRecords(){
+ const current=scenarios[document.querySelector('#scenario').value];
+ document.querySelector('#records').innerHTML='<tr><td>Invoice INV-1042</td><td>'+current.billed+'</td><td>INR '+current.price+'</td></tr><tr><td>Purchase order</td><td>12</td><td>INR 250</td></tr><tr><td>Delivery receipt</td><td>'+current.received+'</td><td>—</td></tr>';
+ return current;
+}
+function review(){
+ const current=showRecords();
+ const issues=[];
+ if(current.billed>current.received) issues.push('P2 · Billed quantity exceeds received quantity. Route to receiving.');
+ if(current.price!==250) issues.push('P3 · Unit price differs from the order. Route to procurement.');
+ if(current.duplicate) issues.push('P4 · Vendor and invoice number already appear in the ledger. Route to accounts payable.');
+ document.querySelector('#status').textContent=issues.length?'Exceptions found':'Records match';
+ const list=document.querySelector('#findings');
+ list.replaceChildren();
+ for(const issue of issues.length?issues:['P6 · Records match and are ready for human review.']){
+  const item=document.createElement('li');item.textContent=issue;list.append(item);
+ }
+ document.querySelector('#note').textContent='Human review required before payment.';
+}
+document.querySelector('#scenario').addEventListener('change',review);
+document.querySelector('#run').addEventListener('click',review);
+review();
+</script></html>
